@@ -1,0 +1,74 @@
+package com.controller;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.dto.EffortDto;
+import com.entity.User;
+import com.exception.BusinessValidationException;
+import com.service.EffortService;
+
+import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+
+@Controller
+@RequestMapping("/employee/efforts")
+public class EffortController {
+
+	private final EffortService effortService;
+
+	public EffortController(EffortService effortService) {
+		this.effortService = effortService;
+	}
+
+	@GetMapping("/add")
+	public String showAddEffortPage(Model model) {
+
+		model.addAttribute("effortDto", new EffortDto());
+
+		return "efforts/add";
+	}
+
+	@PostMapping("/save")
+	public String saveEffort(@Valid @ModelAttribute("effortDto") EffortDto effortDto,
+	                         BindingResult result,
+	                         HttpSession session,
+	                         Model model) {
+
+	    if (result.hasErrors()) {
+	        return "efforts/add";
+	    }
+
+	    User user = (User) session.getAttribute("loggedInUser");
+
+	    try {
+
+	        effortService.saveEffort(effortDto, user);
+
+	        return "redirect:/employee/efforts";
+
+	    } catch (BusinessValidationException  ex) {
+
+	        model.addAttribute("error", ex.getMessage());
+
+	        return "efforts/add";
+	    }
+
+	}
+
+	@GetMapping
+	public String viewMyEfforts(HttpSession session, Model model) {
+
+		User user = (User) session.getAttribute("loggedInUser");
+
+		model.addAttribute("efforts", effortService.getMyEfforts(user));
+
+		return "efforts/list";
+	}
+
+}

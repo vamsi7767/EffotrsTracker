@@ -1,0 +1,24 @@
+package com.repository;
+ 
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.entity.Effort;
+import com.entity.User;
+
+ 
+
+@Repository
+public interface EffortRepository extends JpaRepository<Effort, Long> {
+
+    List<Effort> findByUser(User user);
+
+    List<Effort> findByUserOrderByWorkDateDesc(User user);
+
+    List<Effort> findByUserAndWorkDate(User user, LocalDate workDate);
+
+}

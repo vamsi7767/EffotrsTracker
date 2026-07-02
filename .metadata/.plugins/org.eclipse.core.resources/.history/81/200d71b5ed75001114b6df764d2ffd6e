@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<div th:fragment="sidebar">
+
+    <div class="sidebar">
+
+        <div class="sidebar-header">
+            <h4>Navigation</h4>
+        </div>
+
+        <ul class="nav flex-column mt-4">
+
+            <!-- Dashboard -->
+            <li class="nav-item mb-2">
+                <a class="nav-link"
+                   th:href="@{/employee/dashboard}">
+                    <i class="bi bi-speedometer2 me-2"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <!-- Add Effort -->
+            <li class="nav-item mb-2">
+                <a class="nav-link"
+                   th:href="@{/employee/efforts/add}">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Add Effort
+                </a>
+            </li>
+
+            <!-- My Efforts -->
+            <li class="nav-item mb-2">
+                <a class="nav-link"
+                   th:href="@{/employee/efforts}">
+                    <i class="bi bi-card-checklist me-2"></i>
+                    My Efforts
+                </a>
+            </li>
+
+            <!-- Manager -->
+            <li class="nav-item mb-2"
+                th:if="${session.loggedInUser.role.name()=='MANAGER'}">
+
+                <a class="nav-link"
+                   th:href="@{/manager/dashboard}">
+                    <i class="bi bi-person-workspace me-2"></i>
+                    Manager Dashboard
+                </a>
+
+            </li>
+
+            <!-- Admin -->
+            <li class="nav-item mb-2"
+                th:if="${session.loggedInUser.role.name()=='ADMIN'}">
+
+                <a class="nav-link"
+                   th:href="@{/admin/dashboard}">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    Admin Dashboard
+                </a>
+
+            </li>
+
+        </ul>
+
+    </div>
+
+</div>
+
+<style>
+
+.sidebar{
+
+    background:white;
+
+    min-height:100vh;
+
+    width:250px;
+
+    box-shadow:0 8px 25px rgba(0,0,0,.08);
+
+    border-right:1px solid #e5e7eb;
+
+}
+
+.sidebar-header{
+
+    background:linear-gradient(135deg,#2563eb,#4f46e5);
+
+    color:white;
+
+    padding:22px;
+
+    text-align:center;
+
+}
+
+.sidebar-header h4{
+
+    margin:0;
+
+    font-weight:600;
+
+}
+
+.nav-link{
+
+    color:#374151;
+
+    padding:14px 24px;
+
+    font-size:16px;
+
+    font-weight:500;
+
+    border-radius:10px;
+
+    margin:6px 12px;
+
+    transition:.3s;
+
+}
+
+.nav-link:hover{
+
+    background:#2563eb;
+
+    color:white;
+
+    transform:translateX(6px);
+
+}
+
+.nav-link i{
+
+    font-size:18px;
+
+}
+
+</style>
+
+</body>
+</html>

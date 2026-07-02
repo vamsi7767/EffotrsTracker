@@ -1,0 +1,53 @@
+body{
+    background:#eef2f7;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+.sidebar{
+    background:#1f2937;
+    min-height:100vh;
+    padding-top:20px;
+}
+
+.sidebar h3{
+    color:white;
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    text-decoration:none;
+    padding:15px 20px;
+    font-size:16px;
+    transition:.3s;
+}
+
+.sidebar a:hover{
+    background:#2563eb;
+    padding-left:30px;
+}
+
+.sidebar i{
+    margin-right:10px;
+}
+
+.card{
+    border:none;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.15);
+}
+
+.card:hover{
+    transform:translateY(-5px);
+    transition:.3s;
+}
+
+.table{
+    background:white;
+}
+
+.navbar{
+    box-shadow:0 3px 10px rgba(0,0,0,.2);
+}

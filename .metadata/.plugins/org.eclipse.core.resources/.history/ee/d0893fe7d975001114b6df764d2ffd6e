@@ -1,0 +1,56 @@
+package com.controller;
+
+ 
+
+ 
+
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import com.service.EffortService;
+
+ 
+
+@Controller
+@RequestMapping("/manager")
+public class ManagerController {
+
+    private final EffortService effortService;
+
+    public ManagerController(EffortService effortService) {
+        this.effortService = effortService;
+    }
+
+    @GetMapping("/dashboard")
+    public String dashboard(Model model) {
+
+        model.addAttribute(
+                "pendingEfforts",
+                effortService.getPendingEfforts());
+
+        return "manager/dashboard";
+
+    }
+
+    @GetMapping("/approve/{id}")
+    public String approve(@PathVariable Long id) {
+
+        effortService.approveEffort(id);
+
+        return "redirect:/manager/dashboard";
+
+    }
+
+    @GetMapping("/reject/{id}")
+    public String reject(@PathVariable Long id) {
+
+        effortService.rejectEffort(id);
+
+        return "redirect:/manager/dashboard";
+
+    }
+
+}

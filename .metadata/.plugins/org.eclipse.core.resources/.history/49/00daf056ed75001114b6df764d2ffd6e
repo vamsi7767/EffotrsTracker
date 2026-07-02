@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm"
+     th:fragment="navbar"
+     style="background:linear-gradient(90deg,#2563eb,#4f46e5);height:75px;">
+
+    <div class="container-fluid">
+
+        <!-- Logo -->
+        <a class="navbar-brand fw-bold fs-2 d-flex align-items-center" href="#">
+
+            <div class="bg-white rounded-circle d-flex justify-content-center align-items-center me-3"
+                 style="width:45px;height:45px;">
+
+                <span style="font-size:24px;color:#2563eb;">📊</span>
+
+            </div>
+
+            <span>Effort Tracker</span>
+
+        </a>
+
+        <!-- Right Side -->
+        <div class="d-flex align-items-center">
+
+            <div class="text-end text-white me-4">
+
+                <div style="font-size:14px;">
+                    Welcome Back 👋
+                </div>
+
+                <div class="fw-bold fs-5"
+                     th:text="${session.loggedInUser.firstName+' '+session.loggedInUser.lastName}">
+                    Vamsi Sonti
+                </div>
+
+                <small class="badge bg-light text-primary px-3 py-2 mt-1"
+                       th:text="${session.loggedInUser.role}">
+                    EMPLOYEE
+                </small>
+
+            </div>
+
+            <a th:href="@{/logout}"
+               class="btn btn-light rounded-pill px-4 fw-bold">
+
+                🚪 Logout
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+</body>
+
+</html>

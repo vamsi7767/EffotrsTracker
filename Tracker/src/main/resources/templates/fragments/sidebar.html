@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<body>
+
+<div class="sidebar d-flex flex-column" th:fragment="sidebar">
+
+    <!-- Logo -->
+    <div class="sidebar-logo d-flex align-items-center gap-2">
+        <div class="logo-icon">
+            <i class="bi bi-activity"></i>
+        </div>
+        <span class="logo-text">Effort Tracker</span>
+    </div>
+
+    <!-- MAIN -->
+    <div class="sidebar-section-label">Main</div>
+    <ul class="nav flex-column">
+
+        <li class="nav-item">
+            <a class="side-link" th:classappend="${activePage == 'dashboard'} ? 'active'"
+               th:href="@{/employee/dashboard}">
+                <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="side-link" th:classappend="${activePage == 'addEffort'} ? 'active'"
+               th:href="@{/employee/efforts/add}">
+                <i class="bi bi-plus-circle"></i><span>Add Effort</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="side-link" th:classappend="${activePage == 'myEfforts'} ? 'active'"
+               th:href="@{/employee/efforts}">
+                <i class="bi bi-file-earmark-text"></i><span>My Efforts</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="side-link" th:classappend="${activePage == 'reports'} ? 'active'"
+               th:href="@{/employee/efforts/reports}">
+                <i class="bi bi-bar-chart-line"></i><span>Reports</span>
+            </a>
+        </li>
+
+        <li class="nav-item" th:if="${session.loggedInUser != null and session.loggedInUser.role.name()=='MANAGER'}">
+            <a class="side-link" th:href="@{/manager/dashboard}">
+                <i class="bi bi-person-workspace"></i><span>Manager Dashboard</span>
+            </a>
+        </li>
+
+        <li class="nav-item" th:if="${session.loggedInUser != null and session.loggedInUser.role.name()=='ADMIN'}">
+            <a class="side-link" th:href="@{/admin/dashboard}">
+                <i class="bi bi-shield-lock"></i><span>Admin Dashboard</span>
+            </a>
+        </li>
+
+    </ul>
+
+    <!-- OTHERS -->
+    <div class="sidebar-section-label">Others</div>
+    <ul class="nav flex-column">
+
+        <li class="nav-item">
+            <a class="side-link" th:classappend="${activePage == 'profile'} ? 'active'"
+               th:href="@{/employee/profile}">
+                <i class="bi bi-person"></i><span>Profile</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="side-link" th:classappend="${activePage == 'settings'} ? 'active'"
+               th:href="@{/employee/settings}">
+                <i class="bi bi-gear"></i><span>Settings</span>
+            </a>
+        </li>
+
+        <li class="nav-item">
+            <a class="side-link" th:href="@{/employee/help}">
+                <i class="bi bi-question-circle"></i><span>Help &amp; Support</span>
+            </a>
+        </li>
+
+    </ul>
+
+    <div class="sidebar-spacer"></div>
+
+    <!-- Logout -->
+    <ul class="nav flex-column sidebar-footer">
+        <li class="nav-item">
+            <a class="side-link logout-link" th:href="@{/logout}">
+                <i class="bi bi-box-arrow-right"></i><span>Logout</span>
+            </a>
+        </li>
+    </ul>
+
+    <!-- Decorative illustration -->
+    <div class="sidebar-illustration">
+        <svg viewBox="0 0 160 120" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="80" cy="112" rx="60" ry="6" fill="#1b2a4a"/>
+            <rect x="30" y="55" width="46" height="34" rx="4" fill="#2a3d66"/>
+            <rect x="34" y="59" width="38" height="22" rx="2" fill="#3d5a99"/>
+            <rect x="70" y="70" width="14" height="20" fill="#22315599"/>
+            <circle cx="95" cy="60" r="16" fill="#2a3d66"/>
+            <rect x="87" y="72" width="16" height="26" rx="6" fill="#3d5a99"/>
+            <rect x="80" y="80" width="10" height="20" rx="4" fill="#2a3d66"/>
+            <rect x="100" y="80" width="10" height="20" rx="4" fill="#2a3d66"/>
+        </svg>
+    </div>
+
+</div>
+
+<!--
+  NOTE: All CSS for this fragment lives in style.css (not here).
+  A <style> tag placed here, as a sibling of the th:fragment div,
+  would NOT be included when this fragment is inserted via
+  th:replace/th:insert — Thymeleaf only copies the tagged element itself.
+-->
+
+</body>
+</html>

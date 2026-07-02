@@ -1,0 +1,163 @@
+package com.service.impl;
+
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.dto.EffortDto;
+import com.entity.Effort;
+import com.entity.EffortStatus;
+import com.entity.User;
+import com.exception.BusinessValidationException;
+import com.repository.EffortRepository;
+import com.service.EffortService;
+
+@Service
+public class EffortServiceImpl implements EffortService {
+
+	private final EffortRepository effortRepository;
+
+	public EffortServiceImpl(EffortRepository effortRepository) {
+		this.effortRepository = effortRepository;
+	}
+
+	@Override
+	public Effort saveEffort(EffortDto effortDto, User user) {
+
+		validateWorkDate(effortDto);
+		validateTime(effortDto);
+		validateOverlap(effortDto, user, null);
+
+		long minutes = Duration.between(effortDto.getStartTime(), effortDto.getEndTime()).toMinutes();
+
+		double currentHours = minutes / 60.0;
+
+		validateDailyHours(effortDto, user, currentHours);
+
+		Effort effort = new Effort();
+
+		effort.setWorkDate(effortDto.getWorkDate());
+		effort.setStartTime(effortDto.getStartTime());
+		effort.setEndTime(effortDto.getEndTime());
+		effort.setTotalHours(currentHours);
+		effort.setDescription(effortDto.getDescription());
+		effort.setReason(effortDto.getReason());
+		effort.setUser(user);
+
+		return effortRepository.save(effort);
+	}
+
+	@Override
+	public List<Effort> getMyEfforts(User user) {
+		return effortRepository.findByUserOrderByWorkDateDesc(user);
+	}
+
+	private void validateWorkDate(EffortDto effortDto) {
+		if (effortDto.getWorkDate().isAfter(LocalDate.now())) {
+			throw new BusinessValidationException("Future work dates are not allowed.");
+		}
+	}
+
+	private void validateTime(EffortDto effortDto) {
+		if (!effortDto.getEndTime().isAfter(effortDto.getStartTime())) {
+			throw new BusinessValidationException("End Time must be greater than Start Time.");
+		}
+	}
+
+	private void validateOverlap(EffortDto effortDto, User user, Long excludeEffortId) {
+
+		List<Effort> efforts = effortRepository.findByUserAndWorkDate(user, effortDto.getWorkDate());
+
+		for (Effort existing : efforts) {
+
+// Ignore the current record while editing
+			if (excludeEffortId != null && existing.getId().equals(excludeEffortId)) {
+				continue;
+			}
+
+			boolean overlap = effortDto.getStartTime().isBefore(existing.getEndTime())
+					&& effortDto.getEndTime().isAfter(existing.getStartTime());
+
+			if (overlap) {
+				throw new BusinessValidationException("Time overlaps with an existing effort ("
+						+ existing.getStartTime() + " - " + existing.getEndTime() + ").");
+			}
+		}
+	}
+
+	private void validateDailyHours(EffortDto effortDto, User user, double currentHours, Long excludeEffortId) {
+
+		List<Effort> efforts = effortRepository.findByUserAndWorkDate(user, effortDto.getWorkDate());
+
+		double totalHours = currentHours;
+
+		for (Effort effort : efforts) {
+
+			if (excludeEffortId != null && effort.getId().equals(excludeEffortId)) {
+				continue;
+			}
+
+			totalHours += effort.getTotalHours();
+		}
+
+		if (totalHours > 9 && (effortDto.getReason() == null || effortDto.getReason().trim().isEmpty())) {
+
+			throw new BusinessValidationException("Reason is mandatory when daily working hours exceed 9.");
+		}
+	}
+
+	@Override
+	public Effort getEffortById(Long id, User user) {
+
+		return effortRepository.findByIdAndUser(id, user)
+				.orElseThrow(() -> new BusinessValidationException("Effort not found."));
+
+	}
+
+	@Override
+	public void deleteEffort(Long id, User user) {
+
+		Effort effort = getEffortById(id, user);
+
+		if (effort.getStatus() != EffortStatus.PENDING) {
+
+			throw new BusinessValidationException("Only pending efforts can be deleted.");
+
+		}
+
+		effortRepository.delete(effort);
+
+	}
+
+	@Override
+	public void updateEffort(Long id, EffortDto dto, User user) {
+
+		Effort effort = getEffortById(id, user);
+
+		if (effort.getStatus() != EffortStatus.PENDING) {
+			throw new BusinessValidationException("Only pending efforts can be edited.");
+		}
+
+		validateWorkDate(dto);
+		validateTime(dto);
+		validateOverlap(dto, user, id);
+
+		long minutes = Duration.between(dto.getStartTime(), dto.getEndTime()).toMinutes();
+
+		double hours = minutes / 60.0;
+
+		validateDailyHours(dto, user, hours, id);
+
+		effort.setWorkDate(dto.getWorkDate());
+		effort.setStartTime(dto.getStartTime());
+		effort.setEndTime(dto.getEndTime());
+		effort.setDescription(dto.getDescription());
+		effort.setReason(dto.getReason());
+		effort.setTotalHours(hours);
+
+		effortRepository.save(effort);
+	}
+
+}

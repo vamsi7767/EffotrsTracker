@@ -1,0 +1,60 @@
+package com.service.impl;
+
+ 
+
+import java.time.Duration;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.dto.EffortDto;
+import com.entity.Effort;
+import com.entity.User;
+import com.repository.EffortRepository;
+import com.service.EffortService;
+
+ 
+
+@Service
+public class EffortServiceImpl implements EffortService {
+
+    private final EffortRepository effortRepository;
+
+    public EffortServiceImpl(EffortRepository effortRepository) {
+        this.effortRepository = effortRepository;
+    }
+
+    @Override
+    public Effort saveEffort(EffortDto effortDto, User user) {
+
+        Effort effort = new Effort();
+
+        effort.setWorkDate(effortDto.getWorkDate());
+        effort.setStartTime(effortDto.getStartTime());
+        effort.setEndTime(effortDto.getEndTime());
+        effort.setDescription(effortDto.getDescription());
+        effort.setReason(effortDto.getReason());
+
+        // Calculate Total Hours
+        long minutes = Duration.between(
+                effortDto.getStartTime(),
+                effortDto.getEndTime()).toMinutes();
+
+        double hours = minutes / 60.0;
+
+        effort.setTotalHours(hours);
+
+        effort.setUser(user);
+
+        return effortRepository.save(effort);
+
+    }
+
+    @Override
+    public List<Effort> getMyEfforts(User user) {
+
+        return effortRepository.findByUserOrderByWorkDateDesc(user);
+
+    }
+
+}
